@@ -16,9 +16,25 @@ LOCK = threading.Lock()
 
 
 def is_valid_youtube_url(url):
-    pattern = r"^(https?://)?(www\.)?(youtube\.com/watch\?v=|youtu\.be/)[\w-]+(&\S*)?$"
-    return re.match(pattern, url or "") is not None
-
+    """Accept standard public YouTube URLs, including youtu.be share links with tracking parameters."""
+    if not isinstance(url, str) or not url.strip():
+        return False
+    candidate = url.strip()
+    if "://" not in candidate:
+        candidate = "https://" + candidate
+    try:
+        parsed = urlparse(candidate)
+        host = (parsed.hostname or "").lower()
+        if host not in {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "www.youtu.be"}:
+            return False
+        if host in {"youtu.be", "www.youtu.be"}:
+            return bool(parsed.path.strip("/"))
+        if parsed.path == "/watch":
+            return bool(parse_qs(parsed.query).get("v", [""])[0])
+        parts = [part for part in parsed.path.split("/") if part]
+        return len(parts) >= 2 and parts[0] in {"shorts", "embed", "live"} and bool(parts[1])
+    except (TypeError, ValueError):
+        return False
 
 @app.route('/')
 def index():
