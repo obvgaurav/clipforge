@@ -31,3 +31,36 @@
 }
 body { background: var(--background); color: var(--foreground); }
 html { color-scheme: dark; background: #09090b; }
+
+
+/* ClipForge animated drape, glow and progress details */
+.drape-stage { isolation: isolate; background: radial-gradient(ellipse at 50% 0%, #27203d 0%, #111116 48%, #09090b 100%); }
+.drape-glow {
+  background:
+    radial-gradient(ellipse at 15% 22%, rgb(124 58 237 / 16%), transparent 42%),
+    radial-gradient(ellipse at 88% 70%, rgb(79 70 229 / 13%), transparent 38%);
+  animation: clipforge-glow-drift 12s ease-in-out infinite alternate;
+}
+.drape-folds {
+  opacity: .18;
+  background: repeating-linear-gradient(108deg, transparent 0 7%, rgb(196 181 253 / 9%) 8%, transparent 11% 18%);
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 78%, transparent);
+  transform: perspective(900px) rotateY(-8deg) scale(1.15);
+  animation: clipforge-fold-sway 18s ease-in-out infinite alternate;
+}
+.clipforge-glow-button {
+  background: linear-gradient(115deg, #6d28d9, #9333ea 48%, #6d28d9);
+  background-size: 220% 100%;
+  box-shadow: 0 0 18px rgb(124 58 237 / 30%), inset 0 1px rgb(255 255 255 / 18%);
+  animation: clipforge-button-shine 5s ease-in-out infinite;
+}
+.clipforge-glow-button:hover:not(:disabled) { box-shadow: 0 0 28px rgb(147 51 234 / 52%), inset 0 1px rgb(255 255 255 / 22%); transform: translateY(-1px); }
+.clipforge-progress-fill { background: linear-gradient(90deg, #7c3aed, #c084fc); box-shadow: 0 0 14px rgb(168 85 247 / 55%); transition: width .35s ease; }
+.clipforge-progress-label { animation: clipforge-label-in .25s ease both; }
+@keyframes clipforge-glow-drift { from { transform: translate3d(-1.5%, -1%, 0) scale(1); } to { transform: translate3d(1.5%, 1%, 0) scale(1.06); } }
+@keyframes clipforge-fold-sway { from { transform: perspective(900px) rotateY(-8deg) translateX(-1%); } to { transform: perspective(900px) rotateY(8deg) translateX(1%); } }
+@keyframes clipforge-button-shine { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes clipforge-label-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .drape-glow, .drape-folds, .clipforge-glow-button, .clipforge-progress-label { animation: none; }
+}
