@@ -4,7 +4,6 @@ import DrapeBackground from "@/components/drape-background";
 import { GlowButton } from "@/components/glow-button";
 import { LabeledProgressIndicator } from "@/components/labeled-progress-indicator";
 import { Footer } from "@/components/footer";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/select";
 
 interface VideoInfo {
   title: string; author: string; length: number; views: number;
@@ -103,10 +102,10 @@ export default function App() {
               <div className="mt-5 border-t border-border pt-4">
                 <div className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Select Quality</div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <Select value={resolution} onValueChange={(v) => setResolution(v as string)} disabled={busy}>
-                    <SelectTrigger className="w-40"><SelectValue placeholder="Choose quality…" /></SelectTrigger>
-                    <SelectContent>{info.resolutions.map((r) => <SelectItem key={r} value={r}>{r} MP4</SelectItem>)}</SelectContent>
-                  </Select>
+                  <select value={resolution ?? ""} onChange={(e) => setResolution(e.target.value)} disabled={busy}
+                    className="h-10 w-40 rounded-md border border-border bg-background px-3 text-sm text-foreground">
+                    {info.resolutions.map((r) => <option key={r} value={r}>{r} MP4</option>)}
+                  </select>
                   <GlowButton onClick={download} disabled={busy || !resolution}><Download className="size-4" /> Download</GlowButton>
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">Video and audio tracks are merged automatically.</p>
