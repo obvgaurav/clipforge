@@ -36,9 +36,33 @@ def is_valid_youtube_url(url):
     except (TypeError, ValueError):
         return False
 
+
+def friendly_youtube_error(error):
+    """Return safe, actionable messages for common YouTube extraction failures."""
+    message = str(error)
+    lowered = message.lower()
+    if "sign in to confirm" in lowered or "not a bot" in lowered or "confirm you're not a bot" in lowered:
+        return ("YouTube is asking this server to verify it's not a bot. "
+                "This video can't be processed from ClipForge's server right now. "
+                "No cookies or account sign-in are collected. Try again later, "
+                "or use the platform's official download option for content you own.")
+    if "private video" in lowered or "private" in lowered and "video" in lowered:
+        return "This video is private or restricted and can't be accessed by ClipForge."
+    if "video unavailable" in lowered or "unavailable" in lowered:
+        return "This video is unavailable to ClipForge. Check the link and its access settings."
+    if "unsupported url" in lowered:
+        return "This video link format isn't supported. Paste a standard YouTube watch, Shorts, or youtu.be link."
+    return "ClipForge couldn't process this video. It may be unavailable or temporarily blocked by YouTube."
+
+
 @app.route('/')
 def index():
     return app.send_static_file('index.html')
+
+
+@app.route('/api/health')
+def health():
+    return jsonify({"ok": True, "service": "ClipForge API"}), 200
 
 
 @app.route('/api/video_info', methods=['POST'])
@@ -60,7 +84,7 @@ def video_info():
             "resolutions": [f"{h}p" for h in sorted(heights, reverse=True)],
         }), 200
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": friendly_youtube_error(e)}), 502
 
 
 def run_download(job_id, url, height):
@@ -108,7 +132,7 @@ def run_download(job_id, url, height):
                        status='done', percent=100)
     except Exception as e:
         with LOCK:
-            job.update(status='error', error=str(e))
+            job.update(status='error', error=friendly_youtube_error(e))
 
 
 @app.route('/api/download/start', methods=['POST'])
